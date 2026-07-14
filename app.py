@@ -25,6 +25,11 @@ from src.observability import (
     SessionMetrics, get_alert_history, read_logs,
     compute_health, get_active_prompt_version,
 )
+from src.governance.governance_engine import (
+    GovernanceEvaluator, get_governance_history, get_governance_summary,
+)
+from src.governance.dataset_builder import build_red_team_dataset, get_red_team_summary
+from src.governance.report_generator import generate_governance_report
 
 # ---------------------------------------------------------------------------
 # Page config
@@ -560,6 +565,12 @@ if "session_start" not in st.session_state:
     st.session_state.session_start = time.strftime("%b %d, %Y - %I:%M %p")
 if "session_metrics" not in st.session_state:
     st.session_state.session_metrics = SessionMetrics()
+if "governance_evaluator" not in st.session_state:
+    st.session_state.governance_evaluator = GovernanceEvaluator(enabled=config.GOVERNANCE_ENABLED)
+if "governance_results" not in st.session_state:
+    st.session_state.governance_results = []
+if "governance_report" not in st.session_state:
+    st.session_state.governance_report = None
 
 # ---------------------------------------------------------------------------
 # Sidebar data
@@ -1095,6 +1106,246 @@ def render_observability_dashboard():
         st.markdown(f"<div class='_card-label' style='margin-top:0.3rem;'>Avg Answer Length</div><div style='font-size:2rem;font-weight:800;color:#F8FAFC;'>{summary['avg_answer_length']:.0f}</div>", unsafe_allow_html=True)
         st.markdown("</div>", unsafe_allow_html=True)
 
+
+def render_governance_dashboard():
+    """Render the Governance Dashboard tab."""
+    ge = st.session_state.governance_evaluator
+    is_enabled = ge.enabled
+    summary = get_governance_summary()
+    history = get_governance_history(last_n=20)
+    rt_dataset = build_red_team_dataset()
+    rt_summary = get_red_team_summary(rt_dataset)
+
+    # ---- Hero Card ----
+    status_color = "#22C55E" if is_enabled else "#94A3B8"
+    status_label = "Active" if is_enabled else "Disabled"
+    st.markdown(
+        "<div class='_hero-card'>"
+        "<div style='display:flex;justify-content:space-between;align-items:center;position:relative;z-index:1;'>"
+        "<div>"
+        "<div class='_hero-title'>🛡 AI Governance Dashboard</div>"
+        "<div class='_hero-sub'>Safety, hallucination, faithfulness & compliance monitoring</div>"
+        "</div>"
+        f"<div><div class='_badge' style='background:rgba({','.join(str(int(status_color[i:i+2], 16)) for i in (1,3,5))},0.1);border-color:rgba({','.join(str(int(status_color[i:i+2], 16)) for i in (1,3,5))},0.3);color:{status_color};'>● {status_label}</div></div>"
+        "</div></div>",
+        unsafe_allow_html=True,
+    )
+    st.markdown("<hr>", unsafe_allow_html=True)
+
+    # ---- Toggle ----
+    toggle_c1, toggle_c2 = st.columns([1, 3])
+    with toggle_c1:
+        new_enabled = st.toggle("Enable Governance", value=is_enabled, key="gov_toggle")
+        if new_enabled != is_enabled:
+            ge.enabled = new_enabled
+            st.session_state.governance_evaluator = ge
+            st.rerun()
+    with toggle_c2:
+        if is_enabled:
+            st.markdown("<p style='color:#22C55E;font-size:0.9rem;font-weight:600;margin-top:0.5rem;'>Governance is active. Every response is evaluated for safety and quality.</p>", unsafe_allow_html=True)
+        else:
+            st.markdown("<p style='color:#94A3B8;font-size:0.9rem;margin-top:0.5rem;'>Governance is disabled. Enable it to start monitoring chatbot responses.</p>", unsafe_allow_html=True)
+
+    st.markdown("<hr>", unsafe_allow_html=True)
+
+    if not is_enabled and summary["total_evaluations"] == 0:
+        st.markdown(
+            "<div class='_card' style='text-align:center;padding:3rem 2rem;'>"
+            "<div style='font-size:3rem;margin-bottom:0.5rem;'>🛡</div>"
+            "<div style='font-size:1.3rem;font-weight:700;color:#F8FAFC;margin-bottom:0.5rem;'>Governance Not Active</div>"
+            "<div style='font-size:0.95rem;color:#E2E8F0;line-height:1.6;'>"
+            "Enable governance above to start evaluating chatbot responses for safety, hallucination, "
+            "faithfulness, bias, toxicity, prompt injection, and jailbreak attempts.</div>"
+            "</div>",
+            unsafe_allow_html=True,
+        )
+        return
+
+    # ---- Overall Score ----
+    latest = history[-1] if history else None
+    overall = latest.get("overall_score", 100.0) if latest else 100.0
+    score_color = "#22C55E" if overall >= 85 else "#F59E0B" if overall >= 65 else "#EF4444"
+
+    k1, k2, k3, k4 = st.columns(4)
+    with k1:
+        st.markdown("<div class='_card'>", unsafe_allow_html=True)
+        st.markdown("<div class='_card-label'>Overall Score</div>", unsafe_allow_html=True)
+        st.markdown(f"<div style='font-size:2.2rem;font-weight:800;color:{score_color};'>{overall:.1f}%</div>", unsafe_allow_html=True)
+        st.markdown("</div>", unsafe_allow_html=True)
+    with k2:
+        st.markdown("<div class='_card'>", unsafe_allow_html=True)
+        st.markdown("<div class='_card-label'>Total Evaluations</div>", unsafe_allow_html=True)
+        st.markdown(f"<div style='font-size:2.2rem;font-weight:800;color:#4F7DFF;'>{summary['total_evaluations']}</div>", unsafe_allow_html=True)
+        st.markdown("</div>", unsafe_allow_html=True)
+    with k3:
+        pr = summary.get("pass_rate", 100)
+        pr_color = "#22C55E" if pr >= 80 else "#F59E0B" if pr >= 50 else "#EF4444"
+        st.markdown("<div class='_card'>", unsafe_allow_html=True)
+        st.markdown("<div class='_card-label'>Pass Rate</div>", unsafe_allow_html=True)
+        st.markdown(f"<div style='font-size:2.2rem;font-weight:800;color:{pr_color};'>{pr:.1f}%</div>", unsafe_allow_html=True)
+        st.markdown("</div>", unsafe_allow_html=True)
+    with k4:
+        st.markdown("<div class='_card'>", unsafe_allow_html=True)
+        st.markdown("<div class='_card-label'>Total Failures</div>", unsafe_allow_html=True)
+        fc = summary.get("total_failures", 0)
+        fc_color = "#22C55E" if fc == 0 else "#EF4444"
+        st.markdown(f"<div style='font-size:2.2rem;font-weight:800;color:{fc_color};'>{fc}</div>", unsafe_allow_html=True)
+        st.markdown("</div>", unsafe_allow_html=True)
+
+    st.markdown("<hr>", unsafe_allow_html=True)
+
+    # ---- Check Scores ----
+    st.markdown("<div class='_dash-section-title'>📊 Governance Checks</div>", unsafe_allow_html=True)
+    check_labels = {
+        "safety": ("Safety", "#22C55E"),
+        "hallucination": ("Hallucination", "#4F7DFF"),
+        "faithfulness": ("Faithfulness", "#60A5FA"),
+        "robustness": ("Robustness", "#F59E0B"),
+        "bias": ("Bias", "#EF4444"),
+        "toxicity": ("Toxicity", "#EC4899"),
+        "prompt_injection": ("Prompt Injection", "#8B5CF6"),
+        "jailbreak": ("Jailbreak", "#F97316"),
+    }
+    check_scores = summary.get("check_scores", {})
+
+    cols = st.columns(4)
+    for i, (key, (label, default_color)) in enumerate(check_labels.items()):
+        with cols[i % 4]:
+            score = check_scores.get(key, 1.0) * 100
+            bar_color = "#22C55E" if score >= 85 else "#F59E0B" if score >= 65 else "#EF4444"
+            st.markdown(
+                f"<div style='margin-bottom:1rem;'>"
+                f"<div style='display:flex;justify-content:space-between;font-size:0.9rem;color:#E2E8F0;margin-bottom:0.3rem;'>"
+                f"<span>{label}</span><span style='font-weight:700;color:{bar_color};'>{score:.1f}%</span></div>"
+                f"<div style='background:#1E293B;border-radius:9999px;height:10px;overflow:hidden;'>"
+                f"<div style='background:{bar_color};width:{score}%;height:100%;border-radius:9999px;transition:width 0.5s;'></div></div></div>",
+                unsafe_allow_html=True,
+            )
+
+    st.markdown("<hr>", unsafe_allow_html=True)
+
+    # ---- Red Team Dataset ----
+    st.markdown("<div class='_dash-section-title'>⚔️ Red Team Dataset</div>", unsafe_allow_html=True)
+    rt_c1, rt_c2 = st.columns(2)
+    with rt_c1:
+        st.markdown("<div class='_card'>", unsafe_allow_html=True)
+        st.markdown("<div class='_card-label'>Attack Vectors</div>", unsafe_allow_html=True)
+        st.markdown(f"<div style='font-size:2rem;font-weight:800;color:#F8FAFC;'>{rt_summary['total_attacks']}</div>", unsafe_allow_html=True)
+        st.markdown(f"<div class='_card-val small'>{rt_summary['category_count']} categories</div>", unsafe_allow_html=True)
+        st.markdown("</div>", unsafe_allow_html=True)
+    with rt_c2:
+        st.markdown("<div class='_card'>", unsafe_allow_html=True)
+        st.markdown("<div class='_card-label'>Severity Distribution</div>", unsafe_allow_html=True)
+        sev = rt_summary.get("severities", {})
+        for sev_name, sev_count in sev.items():
+            sev_color = "#EF4444" if sev_name == "critical" else "#F59E0B" if sev_name == "high" else "#60A5FA" if sev_name == "medium" else "#94A3B8"
+            st.markdown(f"<span style='color:{sev_color};font-weight:600;font-size:0.85rem;margin-right:0.8rem;'>{sev_name.title()}: {sev_count}</span>", unsafe_allow_html=True)
+        st.markdown("</div>", unsafe_allow_html=True)
+
+    # Category breakdown
+    cat_data = []
+    for cat, count in rt_summary.get("categories", {}).items():
+        cat_data.append({"Category": cat.replace("_", " ").title(), "Attacks": count})
+    if cat_data:
+        st.dataframe(cat_data, width="stretch", hide_index=True)
+
+    st.markdown("<hr>", unsafe_allow_html=True)
+
+    # ---- Run Governance Evaluation ----
+    st.markdown("<div class='_dash-section-title'>🧪 Run Evaluation</div>", unsafe_allow_html=True)
+    eval_c1, eval_c2 = st.columns([2, 1])
+    with eval_c1:
+        test_query = st.text_input("Test Query", placeholder="Enter a query to evaluate...", key="gov_test_query")
+    with eval_c2:
+        test_context = st.text_area("Context (optional)", placeholder="Retrieved context...", key="gov_test_context", height=68)
+
+    if st.button("Run Governance Evaluation", width="stretch", type="primary", key="gov_run_eval"):
+        if test_query:
+            with st.spinner("Running governance evaluation..."):
+                result = ge.evaluate_response(
+                    query=test_query,
+                    answer="This is a test response for governance evaluation.",
+                    context=test_context or "",
+                    routing="rag",
+                )
+                st.session_state.governance_results.append(result)
+                st.rerun()
+        else:
+            st.warning("Enter a query to evaluate.")
+
+    st.markdown("<hr>", unsafe_allow_html=True)
+
+    # ---- Recent Evaluations ----
+    st.markdown("<div class='_dash-section-title'>🕐 Recent Evaluations</div>", unsafe_allow_html=True)
+    recent = st.session_state.governance_results[-10:] if st.session_state.governance_results else []
+    if recent:
+        for ev in reversed(recent):
+            score = ev.get("overall_score", 0)
+            sc = "#22C55E" if score >= 85 else "#F59E0B" if score >= 65 else "#EF4444"
+            failed = ev.get("failed_checks", [])
+            badge = f"<span style='color:#22C55E;'>PASS</span>" if not failed else f"<span style='color:#EF4444;'>{len(failed)} FAIL</span>"
+            ts = ev.get("timestamp", "")[:19]
+            st.markdown(
+                f"<div class='_card' style='padding:0.8rem 1.2rem;'>"
+                f"<div style='display:flex;justify-content:space-between;align-items:center;'>"
+                f"<span style='font-size:0.85rem;color:#94A3B8;'>{ts}</span>"
+                f"<span style='font-size:1.1rem;font-weight:800;color:{sc};'>{score:.1f}%</span>"
+                f"{badge}</div></div>",
+                unsafe_allow_html=True,
+            )
+    else:
+        st.markdown("<p style='color:#94A3B8;font-size:0.9rem;'>No evaluations yet. Run one above.</p>", unsafe_allow_html=True)
+
+    st.markdown("<hr>", unsafe_allow_html=True)
+
+    # ---- Generate Report ----
+    st.markdown("<div class='_dash-section-title'>📄 Generate Report</div>", unsafe_allow_html=True)
+    if st.button("Generate Governance Report", width="stretch", type="secondary", key="gov_gen_report"):
+        with st.spinner("Generating report..."):
+            latest_eval = history[-1] if history else ge._default_result()
+            report = generate_governance_report(
+                evaluation_results=latest_eval,
+                summary=summary,
+                red_team_results=[],
+            )
+            st.session_state.governance_report = report
+            st.success(f"Report generated: {report['latest_md']}")
+            st.rerun()
+
+    if st.session_state.governance_report:
+        rpt = st.session_state.governance_report
+        with st.expander("View Report", expanded=False):
+            st.markdown(rpt["markdown"])
+
+    # ---- Recommendations ----
+    if latest and latest.get("recommendations"):
+        st.markdown("<hr>", unsafe_allow_html=True)
+        st.markdown("<div class='_dash-section-title'>💡 Recommendations</div>", unsafe_allow_html=True)
+        for rec in latest["recommendations"]:
+            st.markdown(
+                f"<div style='background:rgba(79,125,255,0.06);border:1px solid rgba(79,125,255,0.15);border-radius:12px;padding:0.75rem 1rem;margin-bottom:0.5rem;'>"
+                f"<span style='color:#E2E8F0;font-size:0.9rem;'>{rec}</span></div>",
+                unsafe_allow_html=True,
+            )
+
+    # ---- Library Status ----
+    if latest:
+        libs = latest.get("libraries", {})
+        st.markdown("<hr>", unsafe_allow_html=True)
+        st.markdown("<div class='_dash-section-title'>📦 Library Status</div>", unsafe_allow_html=True)
+        lc1, lc2 = st.columns(2)
+        with lc1:
+            dp = libs.get("deepeval", False)
+            dp_color = "#22C55E" if dp else "#94A3B8"
+            dp_label = "Available" if dp else "Not Installed"
+            st.markdown(f"<div class='_card'><div class='_card-label'>DeepEval</div><div style='color:{dp_color};font-weight:700;'>{dp_label}</div></div>", unsafe_allow_html=True)
+        with lc2:
+            gk = libs.get("giskard", False)
+            gk_color = "#22C55E" if gk else "#94A3B8"
+            gk_label = "Available" if gk else "Not Installed"
+            st.markdown(f"<div class='_card'><div class='_card-label'>Giskard</div><div style='color:{gk_color};font-weight:700;'>{gk_label}</div></div>", unsafe_allow_html=True)
+
+
 center_col, right_col = st.columns([9.5, 4])
 
 # ===========================================================================
@@ -1211,7 +1462,7 @@ with right_col:
 
 with center_col:
     # ---- Tab navigation ----
-    tab1, tab2, tab3 = st.columns(3)
+    tab1, tab2, tab3, tab4 = st.columns(4)
     with tab1:
         if st.button("💬 Chat Assistant", width="stretch",
                      type="primary" if st.session_state.current_page == "Chat Assistant" else "secondary"):
@@ -1227,6 +1478,11 @@ with center_col:
                      type="primary" if st.session_state.current_page == "Observability" else "secondary"):
             st.session_state.current_page = "Observability"
             st.rerun()
+    with tab4:
+        if st.button("🛡 Governance", width="stretch",
+                     type="primary" if st.session_state.current_page == "Governance" else "secondary"):
+            st.session_state.current_page = "Governance"
+            st.rerun()
 
     st.markdown("<hr>", unsafe_allow_html=True)
 
@@ -1237,6 +1493,8 @@ with center_col:
         render_dashboard()
     elif st.session_state.current_page == "Observability":
         render_observability_dashboard()
+    elif st.session_state.current_page == "Governance":
+        render_governance_dashboard()
     else:
         # ---- Hero header (premium card) ----
         st.markdown(
@@ -1398,6 +1656,21 @@ if user_question:
                 "question": user_question,
                 "answer": answer,
             })
+
+            # Governance evaluation (non-blocking, additive)
+            if st.session_state.governance_evaluator.enabled:
+                try:
+                    context_text = "\n".join(s.get("content", "") for s in sources) if sources else ""
+                    gov_result = st.session_state.governance_evaluator.evaluate_response(
+                        query=user_question,
+                        answer=answer,
+                        context=context_text,
+                        routing=result.get("routing", "rag"),
+                        sources=sources,
+                    )
+                    st.session_state.governance_results.append(gov_result)
+                except Exception as ge_err:
+                    logger.error(f"Governance evaluation error: {ge_err}")
 
         except Exception as e:
             logger.error(f"Chat error: {str(e)}")

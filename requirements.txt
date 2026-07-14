@@ -15,5 +15,8 @@ openai>=1.0.0,<2.0.0
 ragas>=0.2.0,<0.3.0
 datasets>=3.0.0,<4.0.0
 
+# AI Governance (Phase 3)
+deepeval>=1.0.0,<3.0.0
+
 # Utility
 typing-extensions>=4.12.0,<5.0.0

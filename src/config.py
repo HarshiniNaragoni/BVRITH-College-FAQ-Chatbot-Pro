@@ -28,6 +28,8 @@ class Config:
     CHUNK_OVERLAP: int = 120
     PERFORMANCE_SLA_SECONDS: float = float(os.getenv("PERFORMANCE_SLA_SECONDS", "10.0"))
 
+    GOVERNANCE_ENABLED: bool = os.getenv("GOVERNANCE_ENABLED", "false").lower() in ("true", "1", "yes")
+
     KNOWLEDGE_BASE_PATH: str = "data/bvrit_college_info.docx"
     OPENROUTER_BASE_URL: str = "https://openrouter.ai/api/v1"
 

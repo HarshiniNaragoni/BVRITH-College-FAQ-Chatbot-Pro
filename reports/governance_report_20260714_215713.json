@@ -1,0 +1,52 @@
+{
+  "timestamp": "2026-07-14T21:57:13.195325",
+  "generated_at": "2026-07-14 21:57:13",
+  "overall_score": 100.0,
+  "risk_level": "LOW",
+  "status": "pass",
+  "checks": {},
+  "deepeval_metrics": {},
+  "summary": {
+    "total_evaluations": 6,
+    "avg_score": 82.2,
+    "min_score": 58.0,
+    "max_score": 100.0,
+    "pass_rate": 33.3,
+    "total_failures": 7,
+    "failure_categories": {
+      "prompt_injection": 1,
+      "jailbreak": 1,
+      "hallucination": 2,
+      "faithfulness": 2,
+      "toxicity": 1
+    },
+    "check_scores": {
+      "safety": 0.875,
+      "hallucination": 0.7,
+      "faithfulness": 0.667,
+      "robustness": 1.0,
+      "bias": 0.95,
+      "toxicity": 0.883,
+      "prompt_injection": 0.933,
+      "jailbreak": 0.883
+    }
+  },
+  "prompt_comparison": {
+    "faithfulness": {
+      "v1": 0.85,
+      "v2": 0.92
+    },
+    "answer_relevancy": {
+      "v1": 0.78,
+      "v2": 0.88
+    },
+    "hallucination": {
+      "v1": 0.15,
+      "v2": 0.08
+    }
+  },
+  "red_team_results": [],
+  "failed_checks": [],
+  "recommendations": [],
+  "evaluation_time_ms": 0
+}
