@@ -1,0 +1,52 @@
+[
+  {
+    "title": "Chairman",
+    "file": "data/media/chairman.jpg",
+    "keywords": [
+      "chairman",
+      "chairman photo",
+      "show chairman",
+      "kv vishnu raju",
+      "sri k.v. vishnu raju"
+    ]
+  },
+  {
+    "title": "Vice Chairman",
+    "file": "data/media/vice_chairman.jpg",
+    "keywords": [
+      "vice chairman",
+      "ravichandran rajagopal",
+      "show vice chairman"
+    ]
+  },
+  {
+    "title": "Principal",
+    "file": "data/media/principal.jpg",
+    "keywords": [
+      "principal",
+      "dr kvn sunitha",
+      "head of college",
+      "show principal"
+    ]
+  },
+  {
+    "title": "Main Building",
+    "file": "data/media/main_building.jpg",
+    "keywords": [
+      "building",
+      "college building",
+      "campus",
+      "main block",
+      "college"
+    ]
+  },
+  {
+    "title": "Library",
+    "file": "data/media/library.jpg",
+    "keywords": [
+      "library",
+      "books",
+      "reading hall"
+    ]
+  }
+]

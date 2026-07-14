@@ -1,0 +1,51 @@
+# BVRITH College FAQ Chatbot — .gitignore
+
+# Environment
+.env
+.env.local
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+*.egg
+.eggs/
+*.whl
+
+# Virtual environment
+venv/
+.venv/
+env/
+
+# Vector store (ChromaDB persistence)
+chroma_db/
+chroma_db_*/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+logs/
+
+# Streamlit
+.streamlit/secrets.toml
+
+# Evaluation artifacts (generated at runtime)
+eval/test_cases.json
+eval/results_raw.json
+eval/evaluation_report.json
+eval/evaluation_report.md
+evaluation_report.json
+
+# Jupyter notebooks (scratch)
+.ipynb_checkpoints/

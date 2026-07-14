@@ -1,0 +1,141 @@
+C:\Users\ACER\OneDrive\Desktop\chatbot\src\retriever.py:32: LangChainDeprecationWarning: The class `Chroma` was deprecated in LangChain 0.2.9 and will be removed in 1.0. An updated version of the class exists in the `langchain-chroma package and should be used instead. To use it run `pip install -U `langchain-chroma` and import as `from `langchain_chroma import Chroma``.
+  return Chroma(
+======================================================================
+  BVRITH College FAQ Chatbot -- Automated Test Suite
+======================================================================
+
+======================================================================
+Test 1/7: What B.Tech branches are offered?
+----------------------------------------------------------------------
+2026-07-03 22:07:05 | INFO     | bvrith_chatbot | Retrieved 5 chunks for query: What B.Tech branches are offered?...
+
+ANSWER:
+BVRITH offers the following B.Tech branches:
+
+1. Computer Science and Engineering (CSE) - Current UG Intake: 360
+2. Electronics and Communication Engineering (ECE) - Current UG Intake: 120
+3. Computer Science and Engineering (AI & ML) - Current UG Intake: 120
+4. Electrical and Electronics Engineering (EEE) - Current UG Intake: 60
+
+Please note that Information Technology (IT) was one of the original branches but its current admission status should be confirmed directly with the admissions office, as it may have been phased out or merged in recent intake cycles [Source 3].
+
+SOURCES: 5 chunks | Latency: 13.31s
+  [1] Source: data/BVRITH_Knowledge_Base.docx
+  [2] Source: data/BVRITH_Knowledge_Base.docx
+  [3] Source: data/BVRITH_Knowledge_Base.docx
+  [4] Source: data/BVRITH_Knowledge_Base.docx
+  [5] Source: data/BVRITH_Knowledge_Base.docx
+
+
+======================================================================
+Test 2/7: Who is the Chairman?
+----------------------------------------------------------------------
+2026-07-03 22:07:15 | INFO     | bvrith_chatbot | Retrieved 5 chunks for query: Who is the Chairman?...
+
+ANSWER:
+The Chairman of BVRITH is Sri K.V. Vishnu Raju, who is associated with the Sri Vishnu Educational Society [Section 7.1 Leadership].
+
+SOURCES: 5 chunks | Latency: 5.45s
+  [1] Source: data/BVRITH_Knowledge_Base.docx
+  [2] Source: data/BVRITH_Knowledge_Base.docx
+  [3] Source: data/BVRITH_Knowledge_Base.docx
+  [4] Source: data/BVRITH_Knowledge_Base.docx
+  [5] Source: data/BVRITH_Knowledge_Base.docx
+
+
+======================================================================
+Test 3/7: What is the tuition fee for CSE?
+----------------------------------------------------------------------
+2026-07-03 22:07:19 | INFO     | bvrith_chatbot | Retrieved 5 chunks for query: What is the tuition fee for CSE?...
+
+ANSWER:
+The tuition fee for the Computer Science and Engineering (CSE) program is ₹120,000 per year. This fee has been consistent since the 2022 batch and includes an NBA fee of ₹3,000 and a JNTUH/Misc. fee of ₹5,500 [Source 1].
+
+SOURCES: 5 chunks | Latency: 5.2s
+  [1] Source: data/BVRITH_Knowledge_Base.docx
+  [2] Source: data/BVRITH_Knowledge_Base.docx
+  [3] Source: data/BVRITH_Knowledge_Base.docx
+  [4] Source: data/BVRITH_Knowledge_Base.docx
+  [5] Source: data/BVRITH_Knowledge_Base.docx
+
+
+======================================================================
+Test 4/7: What is the highest placement package?
+----------------------------------------------------------------------
+2026-07-03 22:07:29 | INFO     | bvrith_chatbot | Retrieved 5 chunks for query: What is the highest placement package?...
+
+ANSWER:
+The highest placement package at BVRIT Hyderabad College of Engineering for Women has ranged between approximately ₹26 LPA and ₹55 LPA over the last five graduating batches. Specifically, the highest packages reported for recent batches are as follows:
+
+- 2021–2025: ₹54.00 LPA (Microsoft)
+- 2019–2023: ₹54.75 LPA (Palo Alto Networks)
+- 2020–2024: ₹52.00 LPA (Microsoft)
+- 2018–2022: ₹49.00 LPA (Microsoft)
+- 2017–2021: ₹26.58 LPA (Flipkart) [Section 5.2 Placement Summary by Batch]. 
+
+For a complete breakdown of placement data, you can refer to the official Placement Details page.
+
+SOURCES: 5 chunks | Latency: 18.73s
+  [1] Source: data/BVRITH_Knowledge_Base.docx
+  [2] Source: data/BVRITH_Knowledge_Base.docx
+  [3] Source: data/BVRITH_Knowledge_Base.docx
+  [4] Source: data/BVRITH_Knowledge_Base.docx
+  [5] Source: data/BVRITH_Knowledge_Base.docx
+
+
+======================================================================
+Test 5/7: What is the library?
+----------------------------------------------------------------------
+2026-07-03 22:07:43 | INFO     | bvrith_chatbot | Retrieved 5 chunks for query: What is the library?...
+
+ANSWER:
+The library at BVRITH is a dedicated facility that supports the academic and research needs of students and faculty. For more information, you can visit the library's official page at [bvrithyderabad.edu.in/library/](http://bvrithyderabad.edu.in/library/) [Source 1].
+
+SOURCES: 5 chunks | Latency: 5.28s
+  [1] Source: data/BVRITH_Knowledge_Base.docx
+  [2] Source: data/BVRITH_Knowledge_Base.docx
+  [3] Source: data/BVRITH_Knowledge_Base.docx
+  [4] Source: data/BVRITH_Knowledge_Base.docx
+  [5] Source: data/BVRITH_Knowledge_Base.docx
+
+
+======================================================================
+Test 6/7: What scholarships are available?
+----------------------------------------------------------------------
+2026-07-03 22:07:48 | INFO     | bvrith_chatbot | Retrieved 5 chunks for query: What scholarships are available?...
+
+ANSWER:
+The scholarships available at BVRIT Hyderabad College of Engineering for Women include:
+
+1. Telangana State Government Fee Reimbursement Scheme for eligible students meeting income and category criteria.
+2. AICTE Pragati Scholarship for girl students in technical degree programmes.
+3. AICTE Saksham Scholarship Scheme for specially-abled students.
+4. AICTE Swanath Scholarship Scheme for orphan students in technical education.
+5. PM Vidyalaxmi Scheme, which provides education loan support [Section 4.4].
+
+SOURCES: 5 chunks | Latency: 4.69s
+  [1] Source: data/BVRITH_Knowledge_Base.docx
+  [2] Source: data/BVRITH_Knowledge_Base.docx
+  [3] Source: data/BVRITH_Knowledge_Base.docx
+  [4] Source: data/BVRITH_Knowledge_Base.docx
+  [5] Source: data/BVRITH_Knowledge_Base.docx
+
+
+======================================================================
+Test 7/7: What is the hostel fee?
+----------------------------------------------------------------------
+2026-07-03 22:07:52 | INFO     | bvrith_chatbot | Retrieved 5 chunks for query: What is the hostel fee?...
+
+ANSWER:
+I don't have that information in the BVRITH knowledge base. Please contact the college directly at [contact info from the Contact section].
+
+SOURCES: 5 chunks | Latency: 4.01s
+  [1] Source: data/BVRITH_Knowledge_Base.docx
+  [2] Source: data/BVRITH_Knowledge_Base.docx
+  [3] Source: data/BVRITH_Knowledge_Base.docx
+  [4] Source: data/BVRITH_Knowledge_Base.docx
+  [5] Source: data/BVRITH_Knowledge_Base.docx
+
+======================================================================
+  All tests completed.
+======================================================================
